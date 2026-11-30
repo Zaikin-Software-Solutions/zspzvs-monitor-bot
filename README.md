@@ -13,6 +13,8 @@ Telegram-бот для мониторинга zspzvs-инфраструктур�
 - Каждые 2 минуты (настраивается) запускает набор проверок:
   - **Host-checks** — статусы proxy endpoints из Prometheus (xray-checker `xray_proxy_status`).
   - **Node-checks** — `is_connected` для каждой RW-ноды (читает Postgres панели Remnawave).
+  - **Квота трафика Selectel** — месячный внешний трафик аккаунта (лимит 3 TiB) из API Selectel;
+    DM админу при приближении к лимиту, на каждые +100 ГиБ и сообщение «лимит сброшен» в начале нового месяца.
 - Шлёт уведомления по **двум маршрутам**:
   - **DM админу** — подробные сообщения по всем категориям.
   - **Telegram-канал** — короткие сообщения о падении/восстановлении хостов и нод (русский + флаги, эмодзи).
@@ -42,7 +44,8 @@ app/
 ├── formatter.py         # формат сообщений (флаги, RU)
 ├── checks/
 │   ├── hosts.py         # Prometheus → xray_proxy_status
-│   └── nodes.py         # Postgres → SELECT FROM nodes
+│   ├── nodes.py         # Postgres → SELECT FROM nodes
+│   └── traffic_quota.py # квота трафика Selectel: алерты и уведомление о сбросе
 └── handlers/
     └── admin.py         # команды и кнопки админки
 ```

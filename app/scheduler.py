@@ -14,6 +14,7 @@ from .checks.backup import check_backup
 from .checks.hosts import check_hosts
 from .checks.nodes import check_nodes
 from .checks.tls import check_tls
+from .checks.traffic_quota import run_traffic_quota_loop
 from .checks.violations import check_violations
 from .config import settings
 from .notifier import Notifier
@@ -31,6 +32,9 @@ async def run_scheduler(notifier: Notifier) -> None:
     if settings.enable_limiter:
         violations_task = asyncio.create_task(run_violations_loop(notifier))
 
+    # Квота трафика Selectel: свой интервал, DM админу.
+    quota_task = asyncio.create_task(run_traffic_quota_loop(notifier.bot, notifier.db))
+
     try:
         while True:
             try:
@@ -41,6 +45,8 @@ async def run_scheduler(notifier: Notifier) -> None:
     finally:
         if violations_task is not None and not violations_task.done():
             violations_task.cancel()
+        if not quota_task.done():
+            quota_task.cancel()
 
 
 async def run_violations_loop(notifier: Notifier) -> None:
